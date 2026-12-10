@@ -2,7 +2,8 @@
 # using the `generate-domains-blocklist.py` from the official dnscrypt-proxy repository.
 #
 # It builds two DNS-domain variants (big + mini) in four formats each (dnscrypt-proxy
-# plain text, sing-box JSON/SRS, Unbound RPZ), plus a merged ABP/uBO-syntax filter
+# plain text, sing-box JSON/SRS, Unbound RPZ), an Xray geosite file per variant
+# (`blocklist.dat` / `blocklist-mini.dat`, category `ads`), plus a merged ABP/uBO-syntax filter
 # list (`ubo-filterlist.txt`, via @adguard/hostlist-compiler and `ubo-sources.json`)
 # for use as a uBlock Origin subscription. It only cuts a new release /
 # force-pushes the `release` branch / purges the CDN / commits state.json
@@ -252,12 +253,137 @@ jobs:
           sing-box rule-set compile --output blocklist.srs blocklist.json
           sing-box rule-set compile --output blocklist-mini.srs blocklist-mini.json
 
+      - name: Checkout domain-list-community (geosite compiler)
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: 'v2fly/domain-list-community'
+          path: 'domain-list-community'
+
+      - name: Set up Go
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: domain-list-community/go.mod
+          cache-dependency-path: domain-list-community/go.sum
+
+      - name: Compile to Xray geosite format
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          cat << 'EOF' > convert_to_geosite.py
+          import ipaddress
+          import re
+          import sys
+
+          input_file = sys.argv[1]
+          output_file = sys.argv[2]
+
+
+          def is_ip(value):
+              try:
+                  ipaddress.ip_address(value.strip("[]"))
+                  return True
+              except ValueError:
+                  return False
+
+
+          def is_domain(value):
+              # same constraints domain-list-community enforces for domain: / full:
+              return len(value) <= 253 and all(
+                  re.fullmatch(r"(?!-)[a-z0-9-]{1,63}(?<!-)", label) for label in value.split(".")
+              )
+
+
+          def literal(value):
+              return value.replace(".", r"\.") if re.fullmatch(r"[a-z0-9_.-]+", value) else None
+
+
+          def glob_to_regexp(pattern):
+              char = r"[a-z0-9_.]"
+              token = rf"\[\^?(?:{char}(?:-{char})?)+\]|."
+              out = []
+              for t in re.findall(token, pattern):
+                  if t == "*":
+                      out.append(".*")
+                  elif t == "?":
+                      out.append(".")
+                  elif len(t) > 1:
+                      out.append(t)
+                  elif literal(t):
+                      out.append(literal(t))
+                  else:
+                      return None
+              regexp = "^" + "".join(out) + "$"
+              try:
+                  re.compile(regexp)
+              except re.error:
+                  return None
+              return regexp
+
+
+          def convert(entry):
+              # classification order follows dnscrypt-proxy's pattern_matcher.go
+              if "?" in entry or "[" in entry or "*" in entry[1:-1]:
+                  regexp = glob_to_regexp(entry)
+              elif entry.startswith("*") and entry.endswith("*"):
+                  regexp = literal(entry[1:-1])
+              elif entry.endswith("*"):
+                  prefix = literal(entry[:-1])
+                  regexp = prefix and "^" + prefix
+              elif entry.startswith("="):
+                  return "full:" + entry[1:] if is_domain(entry[1:]) else None
+              else:
+                  suffix = entry.removeprefix("*").removeprefix(".")
+                  return "domain:" + suffix if is_domain(suffix) else None
+              return "regexp:" + regexp if regexp else None
+
+
+          rules = set()
+          ips = set()
+          unsupported = set()
+
+          with open(input_file, "r", encoding="utf-8") as f:
+              for line in f:
+                  line = line.strip()
+                  if not line or line.startswith("#"):
+                      continue
+
+                  # time-restricted entries are blocked unconditionally, same as the sing-box conversion
+                  entry = line.split("@")[0].strip().lower()
+
+                  if is_ip(entry.removeprefix("=").removeprefix("*").removeprefix(".")):
+                      ips.add(entry)
+                      continue
+
+                  rule = convert(entry)
+                  if rule:
+                      rules.add(rule)
+                  else:
+                      unsupported.add(entry)
+
+          with open(output_file, "w", encoding="utf-8") as f:
+              f.write("\n".join(sorted(rules)) + "\n")
+
+          for kind in ("domain", "full", "regexp"):
+              print(f"{kind}: {sum(r.startswith(kind + ':') for r in rules)}")
+          for label, skipped in (("IP", ips), ("inexpressible", unsupported)):
+              print(f"skipped {label} entries: {len(skipped)}")
+              if skipped:
+                  print(f"::warning::geosite skipped {len(skipped)} {label} entries, e.g. {sorted(skipped)[:5]}")
+          EOF
+          # every file in --datapath becomes a category named after it, hence one directory per variant
+          for name in blocklist blocklist-mini; do
+            mkdir -p "geosite-data/$name"
+            python convert_to_geosite.py "$name.txt" "geosite-data/$name/ads"
+            (cd domain-list-community && go run . --datapath="../geosite-data/$name" --outputdir=.. --outputname="$name.dat")
+          done
+
       - name: Prepare publish directory
         if: steps.diff.outputs.changed == 'true'
         run: |
           mkdir -p publish
-          cp blocklist.txt blocklist.json blocklist.srs blocklist.rpz publish/
-          cp blocklist-mini.txt blocklist-mini.json blocklist-mini.srs blocklist-mini.rpz publish/
+          cp blocklist.txt blocklist.json blocklist.srs blocklist.rpz blocklist.dat publish/
+          cp blocklist-mini.txt blocklist-mini.json blocklist-mini.srs blocklist-mini.rpz blocklist-mini.dat publish/
           cp ubo-filterlist.txt publish/
 
       - name: Release and upload assets

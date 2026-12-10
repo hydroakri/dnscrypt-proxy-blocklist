@@ -12,10 +12,12 @@ Pick one row. Each row has three mirrors with identical content.
 | `blocklist.json` | rule-set source | sing-box | [link][r-big-json] | [link][c-big-json] | [link][w-big-json] |
 | `blocklist.srs` | rule-set binary | sing-box | [link][r-big-srs] | [link][c-big-srs] | [link][w-big-srs] |
 | `blocklist.rpz` | RPZ zone | Unbound | [link][r-big-rpz] | [link][c-big-rpz] | [link][w-big-rpz] |
+| `blocklist.dat` | geosite, category `ads` | Xray-core, v2rayNG | [link][r-big-dat] | [link][c-big-dat] | [link][w-big-dat] |
 | `blocklist-mini.txt` | plain domains | dnscrypt-proxy | [link][r-mini-txt] | [link][c-mini-txt] | [link][w-mini-txt] |
 | `blocklist-mini.json` | rule-set source | sing-box | [link][r-mini-json] | [link][c-mini-json] | [link][w-mini-json] |
 | `blocklist-mini.srs` | rule-set binary | sing-box | [link][r-mini-srs] | [link][c-mini-srs] | [link][w-mini-srs] |
 | `blocklist-mini.rpz` | RPZ zone | Unbound | [link][r-mini-rpz] | [link][c-mini-rpz] | [link][w-mini-rpz] |
+| `blocklist-mini.dat` | geosite, category `ads` | Xray-core, v2rayNG | [link][r-mini-dat] | [link][c-mini-dat] | [link][w-mini-dat] |
 | `ubo-filterlist.txt` | ABP/uBO syntax | uBlock Origin | [link][r-ubo] | [link][c-ubo] | [link][w-ubo] |
 
 Updates are published only when the generated content changes (`state.json` stores a hash per variant).
@@ -38,6 +40,20 @@ Point `blocked_names_file` at `blocklist.txt` (or the mini file) in your blockli
 
 Use `.srs` as a remote rule-set. The `.json` file is its source form.
 
+### Xray-core / v2rayNG
+
+Put `blocklist.dat` in the Xray asset directory (`XRAY_LOCATION_ASSET`; in v2rayNG, add it as an asset file), then reference `ext:blocklist.dat:ads` (for mini, use `blocklist-mini.dat` in both places):
+
+```json
+"routing": {
+  "rules": [
+    { "type": "field", "domain": ["ext:blocklist.dat:ads"], "outboundTag": "block" }
+  ]
+}
+```
+
+`block` is an outbound with `"protocol": "blackhole"`. The same string works in a DNS server's `domains` list, which only selects the server for those names and does not block them.
+
 ### Unbound
 
 ```
@@ -55,7 +71,7 @@ Dashboard → Filter lists → Import → paste the `ubo-filterlist.txt` URL.
 
 ## Limitations
 
-- **Time windows:** entries in `domains-time-restricted.txt` (the `@tag` syntax) work only in the `.txt` format. In `.json`, `.srs` and `.rpz` they are blocked all the time.
+- **Time windows:** entries in `domains-time-restricted.txt` (the `@tag` syntax) work only in the `.txt` format. In `.json`, `.srs`, `.rpz` and `.dat` they are blocked all the time.
 - **Subdomains:** a domain entry also blocks its subdomains in dnscrypt-proxy. This is broader than the exact-match semantics of the upstream hosts files.
 - **Overlap:** sources overlap on purpose. DNS lists drop duplicates and redundant subdomains. `ubo-filterlist.txt` drops exact duplicate lines only, so rules with the same meaning but different text stay. Details in [`BROWSER-DEFAULTS.md`](BROWSER-DEFAULTS.md#overlap-and-deduplication).
 - **uBO list:** rules inside `!#if` blocks that the compiler cannot evaluate are dropped, for example Firefox-only and HTML-filtering rules from uBlock filters. uBO already ships those lists built in, so enable them there as well.
@@ -97,7 +113,13 @@ Main upstream projects:
 [r-mini-json]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/blocklist-mini.json
 [r-mini-srs]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/blocklist-mini.srs
 [r-mini-rpz]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/blocklist-mini.rpz
+[r-mini-dat]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/blocklist-mini.dat
+[c-mini-dat]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist-mini.dat
+[w-mini-dat]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist-mini.dat
 [r-ubo]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/ubo-filterlist.txt
+[r-big-dat]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/blocklist.dat
+[c-big-dat]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist.dat
+[w-big-dat]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist.dat
 [c-big-txt]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist.txt
 [c-big-json]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist.json
 [c-big-srs]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist.srs
