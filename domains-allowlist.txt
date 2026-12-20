@@ -11,3 +11,6 @@ www.kryptex.com
 kryptex.network
 xmr.kryptex.network
 xmr-api.kryptex.network
+
+# WeChat long-connection host, blocked by HaGeZi Multi PRO; blocking it breaks WeChat on mobile
+szlong.weixin.qq.com
