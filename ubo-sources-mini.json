@@ -1,0 +1,117 @@
+{
+  "name": "dnscrypt-proxy-blocklist ABP/uBO filter list (mini)",
+  "description": "Mini ABP/uBO-syntax filter list: core lists only, no regional language lists (see README)",
+  "homepage": "https://github.com/hydroakri/dnscrypt-proxy-blocklist",
+  "sources": [
+    {
+      "name": "uBlock filters - Ads (Mullvad Browser default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/filters.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Badware risks (Mullvad Browser default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/badware.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Privacy (Mullvad Browser default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Quick fixes (Mullvad Browser default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Unbreak (Mullvad Browser default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/unbreak.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "EasyList (Brave/Vanadium/Trivalent baseline)",
+      "source": "https://easylist.to/easylist/easylist.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "EasyPrivacy (Brave/Vanadium/Trivalent baseline)",
+      "source": "https://easylist.to/easylist/easyprivacy.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "EasyList AWRL (Vanadium/Trivalent default)",
+      "source": "https://easylist-downloads.adblockplus.org/antiadblockfilters.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "AdGuard Annoyances",
+      "source": "https://filters.adtidy.org/extension/ublock/filters/14.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "AdGuard URL Tracking Protection (AdGuard filter 17)",
+      "source": "https://filters.adtidy.org/extension/ublock/filters/17.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "AdGuard/uBO URL Tracking Protection (uBO catalog, Privacy Guides and arkenfox)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/privacy-removeparam.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Fanboy Cookie List (uBO)",
+      "source": "https://secure.fanboy.co.nz/fanboy-cookiemonster_ubo.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Fanboy Annoyance List (uBO)",
+      "source": "https://secure.fanboy.co.nz/fanboy-annoyance_ubo.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Actually Legitimate URL Shortener Tool",
+      "source": "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Online Malicious URL Blocklist (uBO format)",
+      "source": "https://curbengh.github.io/urlhaus-filter/urlhaus-filter-ag-online.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Mobile app promo blocker - Fanboy (Brave default)",
+      "source": "https://secure.fanboy.co.nz/fanboy-mobile-notifications.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Resource abuse (Brave default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/resource-abuse.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Link shorteners (Brave default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/ubo-link-shorteners.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "uBlock filters - Cookie notices (Brave default)",
+      "source": "https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Peter Lowe's Ad and tracking server list (uBO default: Mullvad Browser/LibreWolf)",
+      "source": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext",
+      "type": "hosts",
+      "transformations": [
+        "Compress"
+      ]
+    }
+  ],
+  "transformations": [
+    "RemoveComments",
+    "TrimLines",
+    "Deduplicate",
+    "RemoveEmptyLines",
+    "InsertFinalNewLine"
+  ]
+}

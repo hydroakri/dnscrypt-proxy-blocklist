@@ -19,6 +19,7 @@ Pick one row. Each row has three mirrors with identical content.
 | `blocklist-mini.rpz` | RPZ zone | Unbound | [link][r-mini-rpz] | [link][c-mini-rpz] | [link][w-mini-rpz] |
 | `blocklist-mini.dat` | geosite, category `ads` | Xray-core, v2rayNG | [link][r-mini-dat] | [link][c-mini-dat] | [link][w-mini-dat] |
 | `ubo-filterlist.txt` | ABP/uBO syntax | uBlock Origin | [link][r-ubo] | [link][c-ubo] | [link][w-ubo] |
+| `ubo-filterlist-mini.txt` | ABP/uBO syntax, no regional lists | uBlock Origin | [link][r-ubo-mini] | [link][c-ubo-mini] | [link][w-ubo-mini] |
 
 Updates are published only when the generated content changes (`state.json` stores a hash per variant).
 
@@ -28,7 +29,8 @@ Updates are published only when the generated content changes (`state.json` stor
 | --- | --- | --- | --- |
 | **big** | `blocklist.*` | Everything in mini, plus 217heidai (full), HaGeZi and other large lists | You want maximum coverage. |
 | **mini** | `blocklist-mini.*` | Default filter lists of privacy browsers (Mullvad, LibreWolf, Brave, Vanadium, Trivalent) and their regional language lists, where a DNS-level export exists. Also includes a few extra lists browsers don't enable by default | You want a smaller list with fewer false positives. |
-| **uBO** | `ubo-filterlist.txt` | URL/path rules, not a domain list | You need cosmetic, cookie-notice, or URL-parameter filtering. Add it as a custom uBO subscription. |
+| **uBO** | `ubo-filterlist.txt` | URL/path rules, not a domain list | You need cosmetic, cookie-notice, or URL-parameter filtering, including regional language lists. Add it as a custom uBO subscription. |
+| **uBO mini** | `ubo-filterlist-mini.txt` | Same as uBO, without the regional language lists | You only need the core lists (uBO, EasyList, EasyPrivacy, AdGuard, Fanboy) and want a smaller subscription. |
 
 ## Usage
 
@@ -85,7 +87,7 @@ The config files are the source of truth. Edit them, not this README. Why each b
 | --- | --- | --- |
 | big | [`domains-blocklist.conf`](domains-blocklist.conf) | [`generate-domains-blocklist.py`](https://github.com/DNSCrypt/dnscrypt-proxy/wiki/Combining-Blocklists) |
 | mini | [`domains-blocklist-mini.conf`](domains-blocklist-mini.conf) | same script |
-| uBO | [`ubo-sources.json`](ubo-sources.json) | [`@adguard/hostlist-compiler`](https://github.com/AdguardTeam/HostlistCompiler) |
+| uBO | [`ubo-sources.json`](ubo-sources.json), [`ubo-sources-mini.json`](ubo-sources-mini.json) | [`@adguard/hostlist-compiler`](https://github.com/AdguardTeam/HostlistCompiler) |
 
 Local lists:
 
@@ -117,6 +119,7 @@ Main upstream projects:
 [c-mini-dat]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist-mini.dat
 [w-mini-dat]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist-mini.dat
 [r-ubo]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/ubo-filterlist.txt
+[r-ubo-mini]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/ubo-filterlist-mini.txt
 [r-big-dat]: https://github.com/hydroakri/dnscrypt-proxy-blocklist/releases/latest/download/blocklist.dat
 [c-big-dat]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist.dat
 [w-big-dat]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist.dat
@@ -129,6 +132,7 @@ Main upstream projects:
 [c-mini-srs]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist-mini.srs
 [c-mini-rpz]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/blocklist-mini.rpz
 [c-ubo]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/ubo-filterlist.txt
+[c-ubo-mini]: https://cdn.jsdelivr.net/gh/hydroakri/dnscrypt-proxy-blocklist@release/ubo-filterlist-mini.txt
 [w-big-txt]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist.txt
 [w-big-json]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist.json
 [w-big-srs]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist.srs
@@ -138,3 +142,4 @@ Main upstream projects:
 [w-mini-srs]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist-mini.srs
 [w-mini-rpz]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/blocklist-mini.rpz
 [w-ubo]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/ubo-filterlist.txt
+[w-ubo-mini]: https://raw.githubusercontent.com/hydroakri/dnscrypt-proxy-blocklist/release/ubo-filterlist-mini.txt

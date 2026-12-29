@@ -1,0 +1,80 @@
+# Prunes old GitHub Releases and their tags so the Releases page, the tag list
+# and release-asset storage stay small. Each release carries ~130 MB of assets
+# (ubo-filterlist.txt alone is ~56 MB), so hundreds of them add up quickly.
+#
+# README links use `releases/latest/download/...` and jsDelivr serves the
+# `release` branch, so deleting old releases does not break either.
+# The newest KEEP releases are always kept; `latest` is never touched.
+
+name: Cleanup Releases
+
+on:
+  schedule:
+    # Weekly, Sunday 03:00 UTC (after the daily build at 00:00 UTC)
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: 'Number of newest releases/tags to keep'
+        type: string
+        default: '30'
+      dry_run:
+        description: 'Only list what would be deleted'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# do not run while the daily build is cutting a release
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      KEEP: ${{ github.event.inputs.keep || '30' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+    steps:
+      - name: Validate inputs
+        run: |
+          case "$KEEP" in
+            ''|*[!0-9]*) echo "::error::keep must be a number"; exit 1 ;;
+          esac
+          [ "$KEEP" -ge 5 ] || { echo "::error::keep must be >= 5"; exit 1; }
+
+      - name: Delete old releases (and their tags)
+        run: |
+          # newest first; release names/tags are timestamps, createdAt is authoritative
+          gh release list --limit 1000 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[].tagName' > releases.txt
+          echo "total releases: $(wc -l < releases.txt), keeping newest $KEEP"
+          tail -n +"$((KEEP + 1))" releases.txt > old-releases.txt
+          echo "to delete: $(wc -l < old-releases.txt)"
+          while read -r tag; do
+            [ -n "$tag" ] || continue
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "[dry-run] release $tag"
+            else
+              gh release delete "$tag" --cleanup-tag --yes || echo "::warning::failed to delete release $tag"
+            fi
+          done < old-releases.txt
+
+      - name: Delete orphan tags (no release)
+        run: |
+          # tags matching the timestamp scheme (YYYYMMDDHHMM) that no longer have a release
+          git ls-remote --tags --refs "https://github.com/${GH_REPO}.git" \
+            | sed 's#.*refs/tags/##' | grep -E '^[0-9]{12}$' | sort -r > tags.txt || true
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' | sort > kept.txt
+          tail -n +"$((KEEP + 1))" tags.txt | while read -r tag; do
+            grep -qxF "$tag" kept.txt && continue
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "[dry-run] tag $tag"
+            else
+              gh api -X DELETE "repos/${GH_REPO}/git/refs/tags/${tag}" || echo "::warning::failed to delete tag $tag"
+            fi
+          done
